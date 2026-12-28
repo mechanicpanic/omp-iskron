@@ -1,0 +1,30 @@
+# Moves the pinned iskron-ai/skills release (package.json "iskron.tag" and "version") to the newest
+# v* tag. Only the pin is committed; the upstream code is fetched by index.ts on the user's machine.
+name: Follow upstream release
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: follow-upstream
+jobs:
+  pin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pin the newest release
+        run: |
+          set -eu
+          latest=$(git ls-remote --tags --refs https://github.com/iskron-ai/skills 'v*' \
+            | awk -F/ '{print $3}' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          [ -n "$latest" ] || { echo "no release tags"; exit 1; }
+          current=$(jq -r '.iskron.tag' package.json)
+          if [ "$latest" = "$current" ]; then echo "already at $current"; exit 0; fi
+          jq --arg tag "$latest" --arg version "${latest#v}" '.iskron.tag = $tag | .version = $version' \
+            package.json > package.json.new
+          mv package.json.new package.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Follow iskron-ai/skills $latest"
+          git push

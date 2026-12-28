@@ -1,10 +1,13 @@
 {
   "name": "omp-iskron",
-  "version": "0.1.0",
+  "version": "8.47.1",
   "private": true,
   "license": "MIT",
   "description": "Loads the Iskron pi extension (tools iskron_* and the live channel) into omp from a pinned iskron-ai/skills release.",
   "type": "module",
+  "iskron": {
+    "tag": "v8.47.1"
+  },
   "omp": {
     "extensions": ["./index.ts"]
   }
